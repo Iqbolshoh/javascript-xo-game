@@ -94,13 +94,14 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function highlightWinner(cellA, cellB, cellC) {
-        cellA.style.backgroundColor = "#8bc34a";
-        cellB.style.backgroundColor = "#8bc34a";
-        cellC.style.backgroundColor = "#8bc34a";
+        [cellA, cellB, cellC].forEach(cell => {
+            cell.classList.add("winner");
+            cell.style.backgroundColor = "#8bc34a";
+        });
     }
 
     function animateWinner() {
-        const winningCells = document.querySelectorAll(".cell[style='background-color: #8bc34a;']");
+        const winningCells = document.querySelectorAll(".cell.winner");
 
         winningCells.forEach(cell => {
             cell.style.transition = "transform 0.5s ease-in-out";
@@ -127,16 +128,14 @@ document.addEventListener("DOMContentLoaded", function () {
             [0, 4, 8], [2, 4, 6]
         ];
 
-        for (const combo of winCombinations) {
-            const [a, b, c] = combo;
-            const combination = [cells[a], cells[b], cells[c]];
-
-            if (combination.filter(cell => cell.textContent === "O").length === 2 && combination.some(cell => cell.textContent === "")) {
-                return combination.find(cell => cell.textContent === "");
-            }
-
-            if (combination.filter(cell => cell.textContent === "X").length === 2 && combination.some(cell => cell.textContent === "")) {
-                return combination.find(cell => cell.textContent === "");
+        // Take a winning move first, only then block the opponent.
+        for (const mark of ["O", "X"]) {
+            for (const [a, b, c] of winCombinations) {
+                const combination = [cells[a], cells[b], cells[c]];
+                const empty = combination.filter(cell => cell.textContent === "");
+                if (empty.length === 1 && combination.filter(cell => cell.textContent === mark).length === 2) {
+                    return empty[0];
+                }
             }
         }
 
@@ -149,9 +148,19 @@ document.addEventListener("DOMContentLoaded", function () {
         return availableCells[Math.floor(Math.random() * availableCells.length)];
     }
 
-    restartButton.addEventListener("click", function () {
-        location.reload();
-    });
+    function restartGame() {
+        document.querySelectorAll(".cell").forEach(cell => {
+            cell.textContent = "";
+            cell.classList.remove("winner");
+            cell.removeAttribute("style");
+        });
+        currentPlayer = "X";
+        gameOver = false;
+        gameOverMessage.style.display = "none";
+        restartButton.style.display = "none";
+    }
+
+    restartButton.addEventListener("click", restartGame);
 
     for (let i = 0; i < 9; i++) {
         board.appendChild(createCell());
