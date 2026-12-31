@@ -42,10 +42,18 @@ body {
     transition: background-color 0.3s, transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.cell:hover {
-    background-color: #e0e0e0;
-    transform: scale(1.1);
-    box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+.cell.winner {
+    position: relative;
+    z-index: 1;
+}
+
+/* Hover effects only on devices with a real pointer, so a tap on a phone does not leave a cell "stuck" enlarged. */
+@media (hover: hover) {
+    .cell:hover {
+        background-color: #e0e0e0;
+        transform: scale(1.05);
+        box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+    }
 }
 
 #game-board {
@@ -76,6 +84,7 @@ body {
     border: none;
     border-radius: 8px;
     transition: background-color 0.3s, transform 0.3s ease;
+    display: none;
 }
 
 #restart-button:hover {
